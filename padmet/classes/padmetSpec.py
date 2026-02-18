@@ -286,7 +286,7 @@ class PadmetSpec:
                             rlt.id_in for rlt in self.dicOfRelationOut[node.id]
                             if rlt.type == "is_in_pathway" and self.dicOfNode[rlt.id_in].type == 'reaction'
                             ]
-                        for node in self.dicOfNode.values() if node.type == "pathway"}
+                        for node in self.dicOfNode.values() if node.type == "pathway" and node.id in self.dicOfRelationOut}
 
     def loadGraph(self, padmet_file):
         """
