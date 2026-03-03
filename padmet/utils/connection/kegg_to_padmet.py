@@ -274,8 +274,7 @@ def parse_kegg_reactions(kegg_dump_root: Path, padmetRef: PadmetSpec):
     # Save the relations
     # Add all the relations to the padmet object
     logger.info("Saving reactions to compound relations")
-    for relation_index, relation in enumerate(list_of_relations):
-        # logger.info(f"relation {relation_index + 1}/{len(list_of_relations)}")
+    for relation in list_of_relations:
         if relation.id_in not in padmetRef.dicOfRelationIn:
             padmetRef.dicOfRelationIn[relation.id_in] = []
         padmetRef.dicOfRelationIn[relation.id_in].append(relation)
@@ -352,8 +351,8 @@ def parse_kegg_modules(kegg_dump_root: Path, padmetRef: PadmetSpec):
 
     # Save the relations
     # Add all the relations to the padmet object
-    logger.info("Saving module to reaction relations")
-    for relation in enumerate(list_of_relations):
+    logger.info(f"Saving {len(list_of_relations)} module to reaction relations")
+    for relation in list_of_relations:
         if relation.id_in not in padmetRef.dicOfRelationIn:
             padmetRef.dicOfRelationIn[relation.id_in] = []
         padmetRef.dicOfRelationIn[relation.id_in].append(relation)
