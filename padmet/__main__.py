@@ -13,6 +13,7 @@ utils:
 
 connection:
     biggAPI_to_padmet    Create PADMet file from BIGG API
+    kegg_to_padmet    Create PADMet file from KEGG FTP dump
     check_orthology_input    Check proteomes for AuReMe
     check_orthology_input    Check proteomes for AuReMe
     enhanced_meneco_output    Extract meneco output and add reaction informations
@@ -72,7 +73,7 @@ def main(args=None):
     commands_path = {
         'utils': ['gbr'] ,
         'utils.connection': [
-            'biggAPI_to_padmet', 'check_orthology_input',
+            'biggAPI_to_padmet', 'kegg_to_padmet', 'check_orthology_input',
             'enhanced_meneco_output', 'extract_orthofinder',
             'extract_rxn_with_gene_assoc', 'gbk_to_faa',
             'gene_to_targets', 'get_metacyc_ontology',
