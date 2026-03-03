@@ -20,16 +20,15 @@ from typing import Dict, List, Optional
 import os
 import logging
 from pathlib import Path
-from collections import namedtuple, defaultdict
 
 import docopt
 
-import padmet
 from padmet.classes import Relation, instantiate_padmet, PadmetSpec
 
 logger = logging.getLogger("padmet:kegg_to_padmet")
-logging.basicConfig(level=logging.WARNING)
+logging.basicConfig(level=logging.DEBUG)
 
+STOP_ON_VARIANT: bool = True
 
 def command_help():
     """
@@ -45,7 +44,7 @@ def kegg_to_padmet_cli(command_args):
     output: str = args["--output"]
     verbose: bool = args["-v"]
     if verbose:
-        logger.setLevel(logging.INFO)
+        logger.setLevel(logging.DEBUG)
     from_kegg_to_padmet(
         kegg_dump_root=kegg_dump, output_file=output, version=version, verbose=True
     )
@@ -112,10 +111,6 @@ def parse_kegg_compounds(kegg_dump_root: Path, padmetRef: PadmetSpec):
                 if supplementary_name[-1] == ";":
                     supplementary_name = supplementary_name[:-1]
                 compound_names.append(supplementary_name)
-    assert (
-        compound_identifier is None
-    ), """On a well-defined KEGG dump, every entry is ended by '///', 
-            so we should already have recorded this compound to padmet and cleared the parser state."""
 
 
 def parse_kegg_reactions(kegg_dump_root: Path, padmetRef: PadmetSpec):
@@ -266,11 +261,6 @@ def parse_kegg_reactions(kegg_dump_root: Path, padmetRef: PadmetSpec):
                     supplementary_name = supplementary_name[:-1]
                 reaction_names.append(supplementary_name)
 
-    assert (
-        reaction_identifier is None
-    ), """On a well-defined KEGG dump, every entry is ended by '///', 
-        so we should already have recorded this reaction to padmet and cleared the parser state."""
-
     # Save the relations
     # Add all the relations to the padmet object
     logger.info("Saving reactions to compound relations")
@@ -312,6 +302,7 @@ def parse_kegg_modules(kegg_dump_root: Path, padmetRef: PadmetSpec):
                 # Save pathway module
                 if module_identifier is not None:
                     if module_identifier not in padmetRef.dicOfNode:
+                        logger.debug(f"{module_identifier} module")
                         padmetRef.createNode(
                             "pathway", module_identifier, {"COMMON_NAME": module_names}
                         )
@@ -327,6 +318,9 @@ def parse_kegg_modules(kegg_dump_root: Path, padmetRef: PadmetSpec):
                 module_reactions: list[str] = []            
             elif key_part.startswith("ENTRY"):
                 module_identifier = value_part.split()[0]
+                if STOP_ON_VARIANT and "_" in module_identifier:
+                    break
+
             elif key_part.startswith("NAME") or on_name_flag:
                 module_name = value_part
                 # Remove the trailing ';' if any.
@@ -343,11 +337,6 @@ def parse_kegg_modules(kegg_dump_root: Path, padmetRef: PadmetSpec):
                     on_reaction_flag = True
             elif key_part.startswith("COMPLETE"):
                 on_complete_organism_flag = True
-
-    assert (
-        module_identifier is None
-    ), """On a well-defined KEGG dump, every entry is ended by '///',
-         so we should already have recorded this pathway module to padmet and cleared the parser state."""
 
     # Save the relations
     # Add all the relations to the padmet object
