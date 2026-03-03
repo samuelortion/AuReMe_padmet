@@ -512,7 +512,7 @@ class PadmetSpec:
                                 print("\t%s already in padmet" % rxn_idRef)
                             rxn_added = True
                         except KeyError:
-                            if rxn_idRef in list(padmetRef.dicOfNode.keys()):
+                            if rxn_idRef in padmetRef.dicOfNode:
                                 if verbose:
                                     print("\tCopy %s from padmetRef" % rxn_idRef)
                                 self.copyNode(padmetRef, rxn_idRef)
@@ -545,7 +545,7 @@ class PadmetSpec:
                                 [
                                     True
                                     for cpd_id in all_cpds
-                                    if cpd_id in list(dicOfAssoc.keys())
+                                    if cpd_id in dicOfAssoc
                                 ]
                             ) == len(all_cpds):
                                 if verbose:
@@ -566,7 +566,7 @@ class PadmetSpec:
                             print("\t%s already in padmet" % rxn_idRef)
                         rxn_added = True
                     except KeyError:
-                        if rxn_idRef in list(padmetRef.dicOfNode.keys()):
+                        if rxn_idRef in padmetRef.dicOfNode:
                             if verbose:
                                 print("\tCopy %s from padmetRef" % rxn_idRef)
                             self.copyNode(padmetRef, rxn_idRef)
@@ -1069,7 +1069,7 @@ class PadmetSpec:
         verbose: bool
             if true print info.
         """
-        os.system("mkdir -p " + output_dir)
+        os.makedirs(output_dir, exist_ok=True)
         if not output_dir.endswith("/"):
             output_dir += "/"
         all_pathways = output_dir + "all_pathways.tsv"
